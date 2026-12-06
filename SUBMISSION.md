@@ -23,7 +23,15 @@ The interface is a JSONL command line: one input record produces one JSON result
 
 ## 4. System Architecture & Technical Approach
 
-For prior spread \(s\sim N(\mu_0,\sigma_0^2)\), comparable spread \(y_i\) with relevance \(w_i\in(0,1]\), and observation scale \(\tau\), posterior precision is \(P=\sigma_0^{-2}+\sum_i w_i\tau^{-2}\), mean is \(P^{-1}(\mu_0\sigma_0^{-2}+\sum_i w_i y_i\tau^{-2})\), and conditional variance is \(P^{-1}+\sigma_m^2\), where \(\sigma_m\) is a model-error floor. Each cash flow \(C_t\) is discounted as \(C_t/(1+r(t)+s)^{t}\); zero rates are linearly interpolated and endpoint-flat-extrapolated. Price quantiles are computed by repricing at spread quantiles, not by a linear duration approximation. Pure Python modules separate validation, inference, pricing, and CLI behavior; standard-library-only runtime avoids dependency drift.
+The spread model uses a normal prior and relevance-weighted normal observations. With prior mean mu0 and standard deviation sigma0, comparable spread yi, relevance weight wi, and observation standard deviation tau, its posterior precision and mean are:
+
+```text
+P = 1 / sigma0^2 + sum_i (wi / tau^2)
+posterior_mean = [mu0 / sigma0^2 + sum_i (wi * yi / tau^2)] / P
+posterior_variance = 1 / P + sigma_m^2
+```
+
+Here sigma_m is a model-error floor. For each cash flow Ct at time t, the present value is `Ct / (1 + r(t) + s)^t`, where spread s is in decimal units (basis points divided by 10,000). Zero rates are linearly interpolated and endpoint-flat-extrapolated. Price quantiles are computed by repricing at spread quantiles, preserving the nonlinear price/spread mapping. Pure Python modules separate validation, inference, pricing, and CLI behavior; standard-library-only runtime avoids dependency drift.
 
 ## 5. Invariants, Concurrency & Edge Conditions
 
